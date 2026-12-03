@@ -19,9 +19,9 @@ tslib 2.8.1：0BSD，Copyright (c) Microsoft Corporation。
 这些文件也会包含在dist生产输出中。
 
 来源：https://github.com/ffdkj/ffdkj-Danbooru_Tag-Chinese-English-Translation-Table
-固定提交：8fb4eb79225828bd7d401a5c0a2ad03d79c8a4e1
-获取时间（UTC）：2026-10-23T09:09:57.5292103Z
-来源条数：334348；本地导入：334348；跳过：0
+固定提交：23c252816072a8e78449f8721381d82dc782d6b6
+获取时间（UTC）：2026-12-03T15:01:14.161Z
+来源条数：340420；本地导入：340420；跳过：0
 
 英文标签与原始类别来自上游 Danbooru 快照；中文由社区机器翻译和校对，不是 Danbooru 官方翻译，可能存在误译。通用细类由本工具规则整理，不代表 Danbooru 官方分类。未下载图片或 wiki 长文。无在线翻译或生图 API。
 

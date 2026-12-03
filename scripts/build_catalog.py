@@ -24,6 +24,20 @@ RULES = [
 COMPILED_RULES = [(category, re.compile(pattern)) for category, pattern in RULES]
 
 
+def merge_catalog_notice(existing, notice, source_url):
+    """Replace this snapshot's source/license block while preserving other notices."""
+    if not existing:
+        return notice
+    marker = f'来源：{source_url}\n'
+    start = existing.find(marker)
+    end_marker = '\nSOFTWARE.'
+    end = existing.find(end_marker, start) if start >= 0 else -1
+    replacement_start = notice.find(marker)
+    if min(start, end, replacement_start) < 0:
+        raise ValueError('无法定位现有词库许可块，停止以保护其他第三方声明')
+    return existing[:start] + notice[replacement_start:].rstrip() + existing[end + len(end_marker):]
+
+
 def classify(name, source_category):
     native = {1: 'artist', 3: 'copyright', 4: 'named-character', 5: 'meta'}
     if source_category in native:
@@ -52,11 +66,10 @@ def main():
     target = ROOT / 'public' / 'catalog'
     target.mkdir(parents=True, exist_ok=True)
     content = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    (target / 'danbooru-tags.json').write_bytes(content)
     manifest = {
         'schemaVersion': 1, **metadata,
         'sourceUrl': 'https://github.com/' + metadata['repository'],
-        'license': 'MIT', 'translationMethod': '上游 Gemini 3 Flash 翻译及社区校对，非官方中文翻译，可能有误',
+        'license': 'MIT', 'translationMethod': '上游机器翻译及社区校对，非官方中文翻译，可能有误',
         'scope': '上游收录 post_count >= 10 的标签快照；非 Danbooru 实时全集',
         'classification': '角色、作品、画师、元标签沿用来源；通用细类按 scripts/build_catalog.py 规则整理，其他进入 general',
         'total': len(data), 'sourceTotal': len(rows), 'skipped': skipped,
@@ -65,10 +78,14 @@ def main():
         'catalogSha256': hashlib.sha256(content).hexdigest(),
         'bytes': len(content),
     }
-    (target / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     license_text = (source / 'LICENSE').read_text(encoding='utf-8')
     notice = f"Danbooru 中英文标签快照来源与许可\n\n来源：{manifest['sourceUrl']}\n固定提交：{metadata['commit']}\n获取时间（UTC）：{metadata['retrievedAt']}\n来源条数：{len(rows)}；本地导入：{len(data)}；跳过：{skipped}\n\n英文标签与原始类别来自上游 Danbooru 快照；中文由社区机器翻译和校对，不是 Danbooru 官方翻译，可能存在误译。通用细类由本工具规则整理，不代表 Danbooru 官方分类。未下载图片或 wiki 长文。无在线翻译或生图 API。\n\n以下保留上游 MIT 许可全文：\n\n{license_text}"
-    (ROOT / 'THIRD_PARTY_NOTICES.txt').write_text(notice, encoding='utf-8')
+    notice_path = ROOT / 'THIRD_PARTY_NOTICES.txt'
+    previous_notice = notice_path.read_text(encoding='utf-8') if notice_path.exists() else ''
+    notice = merge_catalog_notice(previous_notice, notice, manifest['sourceUrl'])
+    (target / 'danbooru-tags.json').write_bytes(content)
+    (target / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+    notice_path.write_text(notice, encoding='utf-8')
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 
