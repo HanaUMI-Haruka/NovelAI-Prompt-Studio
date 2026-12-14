@@ -9,6 +9,8 @@
 
 [项目仓库](https://github.com/HanaUMI-Haruka/NovelAI-Prompt-Studio) · [v0.1.0 源码下载与发布说明](https://github.com/HanaUMI-Haruka/NovelAI-Prompt-Studio/releases/tag/v0.1.0) · [问题反馈](https://github.com/HanaUMI-Haruka/NovelAI-Prompt-Studio/issues)
 
+[2026 年 12 月 14 日维护记录](CHANGELOG.md)。内置标签库采用 2026 年 12 月 3 日的快照。
+
 在线版需要联网加载网页和词库；本地运行在首次安装依赖后可离线使用。个人数据保存在当前浏览器，不会自动跨设备同步；换设备或从本机切换到在线版，请先用“备份恢复”迁移数据。
 
 ## 项目能解决什么问题
